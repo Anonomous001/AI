@@ -21,6 +21,49 @@
       0%, 60%, 100% { transform: translateY(0); }
       30% { transform: translateY(-6px); }
     }
+
+    /* Responsive Utilities */
+    .app-layout { display: flex; height: 100vh; overflow: hidden; background: #07090f; color: #dde2f0; font-family: 'DM Sans', system-ui, sans-serif; }
+    .sidebar { width: 220px; flex-shrink: 0; background: #0d1117; border-right: 1px solid rgba(255,255,255,0.06); display: flex; flex-direction: column; overflow: hidden; z-index: 100; transition: transform 0.3s ease; }
+    .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+    .hamburger { display: none; background: transparent; border: none; color: #dde2f0; font-size: 24px; cursor: pointer; padding: 0 10px; margin-right: 10px; }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; }
+    
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; min-height: 0; }
+    .creative-layout { padding: 20px; flex: 1; display: flex; gap: 16px; overflow: auto; min-height: 0; }
+    .creative-sidebar { width: 260px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }
+    .creative-main { flex: 1; display: flex; flex-direction: column; }
+    .interview-setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .interview-topbar { padding: 12px 24px; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; gap: 14px; background: rgba(7,9,15,0.9); flex-shrink: 0; }
+    .interview-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .domain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    
+    .hero-title { font-size: 46px; }
+    .p-mobile { padding: 36px 32px; }
+    .chat-feed { padding: 20px 24px; }
+    .chat-input { padding: 14px 24px; }
+    .page-padding { padding: 24px; flex: 1; display: flex; flex-direction: column; gap: 16px; overflow: auto; }
+
+    @media (max-width: 768px) {
+      .sidebar { position: absolute; height: 100%; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .hamburger { display: block; }
+      .overlay.open { display: block; }
+      
+      .grid-2 { grid-template-columns: 1fr; min-height: auto; }
+      .creative-layout { flex-direction: column; padding: 16px; }
+      .creative-sidebar { width: 100%; }
+      .interview-setup-grid { grid-template-columns: 1fr; }
+      .interview-topbar { flex-wrap: wrap; padding: 12px 16px; }
+      .interview-summary-grid { grid-template-columns: 1fr; }
+      .domain-grid { grid-template-columns: 1fr 1fr; }
+      
+      .hero-title { font-size: 32px !important; }
+      .p-mobile { padding: 20px 16px; }
+      .chat-feed { padding: 16px; }
+      .chat-input { padding: 12px 16px; }
+      .page-padding { padding: 16px; gap: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -112,10 +155,10 @@
         { id:"interview", icon:"🎤", name:"Interview Practice", desc:"Pick a domain, answer AI questions, get scored feedback.", col:"rgba(79,142,247,0.08)", badge:"NEW" },
       ];
       return (
-        <div style={{padding:"36px 32px"}}>
+        <div className="p-mobile">
           <div style={{textAlign:"center", marginBottom:40}}>
             <div style={{display:"inline-flex", alignItems:"center", gap:8, background:"rgba(79,142,247,0.1)", border:`1px solid rgba(79,142,247,0.22)`, borderRadius:20, padding:"5px 16px", fontSize:12, color:C.accent, fontWeight:500, marginBottom:18}}>✦ No API key needed</div>
-            <h1 style={{fontSize:46, fontWeight:800, lineHeight:1.1, background:`linear-gradient(135deg,#fff 30%,${C.accent2} 65%,${C.accent})`, WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", marginBottom:14}}>Think Smarter<br/>With AI</h1>
+            <h1 className="hero-title" style={{fontWeight:800, lineHeight:1.1, background:`linear-gradient(135deg,#fff 30%,${C.accent2} 65%,${C.accent})`, WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", marginBottom:14}}>Think Smarter<br/>With AI</h1>
             <p style={{color:C.text2, fontSize:16, maxWidth:440, margin:"0 auto 28px", lineHeight:1.7}}>Your all-in-one intelligent workspace — powered by Claude, right here with no setup.</p>
             <div style={{display:"flex", gap:12, justifyContent:"center"}}>
               <Btn onClick={()=>onNav("chat")}>Start Chatting →</Btn>
@@ -166,7 +209,7 @@
 
       return (
         <div style={{flex:1, display:"flex", flexDirection:"column", overflow:"hidden"}}>
-          <div ref={feedRef} style={{flex:1, overflowY:"auto", padding:"20px 24px", display:"flex", flexDirection:"column", gap:16}}>
+          <div ref={feedRef} className="chat-feed" style={{flex:1, overflowY:"auto", display:"flex", flexDirection:"column", gap:16}}>
             {msgs.map((m,i) => (
               <div key={i} style={{display:"flex", justifyContent: m.role==="user"?"flex-end":"flex-start"}}>
                 {m.role==="typing" ? (
@@ -184,7 +227,7 @@
               </div>
             ))}
           </div>
-          <div style={{padding:"14px 24px", borderTop:`1px solid ${C.border}`, background:"rgba(7,9,15,0.9)"}}>
+          <div className="chat-input" style={{borderTop:`1px solid ${C.border}`, background:"rgba(7,9,15,0.9)"}}>
             <div style={{display:"flex", gap:8, flexWrap:"wrap", marginBottom:10}}>
               {suggestions.map(s=><div key={s} onClick={()=>send(s)} style={{background:C.surf2, border:`1px solid ${C.border2}`, borderRadius:20, padding:"5px 13px", fontSize:11, color:C.text2, cursor:"pointer"}}>{s}</div>)}
             </div>
@@ -227,8 +270,8 @@
         setBusy(false);
       }
       return (
-        <div style={{padding:24, flex:1, display:"flex", flexDirection:"column", gap:16, overflow:"auto"}}>
-          <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:16, flex:1, minHeight:0}}>
+        <div className="page-padding">
+          <div className="grid-2">
             <div style={{background:C.surf, border:`1px solid ${C.border}`, borderRadius:14, display:"flex", flexDirection:"column", overflow:"hidden"}}>
               <div style={{padding:"14px 18px", borderBottom:`1px solid ${C.border}`, fontWeight:600, fontSize:13}}>Input Text</div>
               <div style={{flex:1, padding:14, display:"flex", flexDirection:"column", gap:10, overflow:"auto"}}>
@@ -298,7 +341,7 @@
       const hasCode = result && result.includes("```");
 
       return (
-        <div style={{padding:20, flex:1, display:"flex", flexDirection:"column", gap:14, overflow:"auto"}}>
+        <div className="page-padding">
           <div style={{display:"flex", gap:12, alignItems:"flex-end", flexWrap:"wrap"}}>
             <div style={{flex:1, minWidth:200}}>
               <div style={{fontSize:11, color:C.text2, marginBottom:5, fontWeight:500}}>What do you want?</div>
@@ -319,7 +362,7 @@
             </div>
             <Btn variant="green" onClick={run} disabled={busy}>⚡ {busy?"Running...":"Run"}</Btn>
           </div>
-          <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:14, flex:1, minHeight:300}}>
+          <div className="grid-2" style={{minHeight:300}}>
             <div style={{background:"#0d1117", border:`1px solid ${C.border2}`, borderRadius:10, display:"flex", flexDirection:"column", overflow:"hidden"}}>
               <div style={{padding:"9px 14px", borderBottom:`1px solid rgba(255,255,255,0.06)`, fontSize:11, color:"#8b949e", fontFamily:"monospace"}}>YOUR CODE (optional)</div>
               <textarea value={code} onChange={e=>setCode(e.target.value)} placeholder={`// Paste existing code here\n// Leave empty for Generate mode`}
@@ -371,8 +414,8 @@
         setBusy(false);
       }
       return (
-        <div style={{padding:20, flex:1, display:"flex", gap:16, overflow:"auto", minHeight:0}}>
-          <div style={{width:260, flexShrink:0, display:"flex", flexDirection:"column", gap:12}}>
+        <div className="creative-layout">
+          <div className="creative-sidebar">
             <div style={{fontSize:11, color:C.text2, fontWeight:600, letterSpacing:"0.08em", textTransform:"uppercase"}}>Content Type</div>
             {types.map(t=>(
               <button key={t.id} onClick={()=>setType(t.id)} style={{display:"flex", alignItems:"center", gap:10, padding:"10px 14px", background: type===t.id?"rgba(155,114,245,0.1)":C.surf2, border: `1px solid ${type===t.id?C.accent2:C.border}`, borderRadius:8, color: type===t.id?C.text:C.text2, fontSize:13, cursor:"pointer", fontFamily:"inherit", textAlign:"left"}}>
@@ -391,7 +434,7 @@
             </div>
             <Btn onClick={generate} disabled={busy} style={{width:"100%"}}>✦ {busy?"Writing...":"Generate"}</Btn>
           </div>
-          <div style={{flex:1, background:C.surf, border:`1px solid ${C.border}`, borderRadius:14, display:"flex", flexDirection:"column", overflow:"hidden"}}>
+          <div className="creative-main" style={{background:C.surf, border:`1px solid ${C.border}`, borderRadius:14, overflow:"hidden"}}>
             <div style={{padding:"14px 18px", borderBottom:`1px solid ${C.border}`, display:"flex", alignItems:"center", justifyContent:"space-between"}}>
               <span style={{fontWeight:600, fontSize:13}}>Generated Content</span>
               {result && <div style={{display:"flex", gap:8}}>
@@ -501,7 +544,7 @@ Rules: Ask ONE specific relevant question. Vary types: technical, conceptual, be
           <div style={{width:"100%", maxWidth:580, display:"flex", flexDirection:"column", gap:20}}>
             <div>
               <div style={{fontSize:11, color:C.text3, fontWeight:700, letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:10}}>Select Domain</div>
-              <div style={{display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:9}}>
+              <div className="domain-grid">
                 {DOMAINS.map(d=>(
                   <div key={d.id} onClick={()=>setDomain(d.id)} style={{display:"flex", flexDirection:"column", alignItems:"center", gap:7, padding:"14px 8px", borderRadius:12, border:`1.5px solid ${domain===d.id?C.accent2:C.border}`, background: domain===d.id?"rgba(155,114,245,0.1)":C.surf, cursor:"pointer", transition:"all .18s", color: domain===d.id?C.text:C.text2, fontSize:12, fontWeight:500, textAlign:"center"}}>
                     <span style={{fontSize:22}}>{d.icon}</span><span>{d.id}</span>
@@ -509,7 +552,7 @@ Rules: Ask ONE specific relevant question. Vary types: technical, conceptual, be
                 ))}
               </div>
             </div>
-            <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:14}}>
+            <div className="interview-setup-grid">
               <div>
                 <div style={{fontSize:11, color:C.text2, fontWeight:600, marginBottom:6}}>Experience Level</div>
                 <select value={level} onChange={e=>setLevel(e.target.value)} style={{width:"100%", background:C.surf2, border:`1px solid ${C.border2}`, color:C.text, borderRadius:8, padding:"9px 12px", fontSize:13, fontFamily:"inherit", outline:"none"}}>
@@ -541,7 +584,7 @@ Rules: Ask ONE specific relevant question. Vary types: technical, conceptual, be
 
       return (
         <div style={{flex:1, display:"flex", flexDirection:"column", overflow:"hidden"}}>
-          <div style={{padding:"12px 24px", borderBottom:`1px solid ${C.border}`, display:"flex", alignItems:"center", gap:14, background:"rgba(7,9,15,0.9)", flexShrink:0}}>
+          <div className="interview-topbar">
             <div style={{width:38, height:38, borderRadius:10, background:`linear-gradient(135deg,${C.accent2},${C.accent})`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:18}}>{domainObj.icon}</div>
             <div>
               <div style={{fontWeight:700, fontSize:14}}>{domain}</div>
@@ -601,7 +644,7 @@ Rules: Ask ONE specific relevant question. Vary types: technical, conceptual, be
             {phase==="done" && (
               <div style={{background:`linear-gradient(135deg,rgba(79,142,247,0.09),rgba(155,114,245,0.07))`, border:`1px solid rgba(79,142,247,0.2)`, borderRadius:16, padding:24, marginTop:8}}>
                 <div style={{fontWeight:800, fontSize:18, marginBottom:16}}>📊 Session Summary</div>
-                <div style={{display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:12, marginBottom:16}}>
+                <div className="interview-summary-grid">
                   {[{n:total,l:"Questions"},{n:scores.length,l:"Scored"},{n:avg?`${avg}/10`:"—",l:"Avg Score"}].map((s,i)=>(
                     <div key={i} style={{background:C.surf2, borderRadius:10, padding:"14px", textAlign:"center"}}>
                       <div style={{fontSize:24, fontWeight:800, color:i===2&&avg?(avg>=8?C.green:avg>=5?C.amber:"#f87171"):C.accent}}>{s.n}</div>
@@ -645,11 +688,13 @@ Rules: Ask ONE specific relevant question. Vary types: technical, conceptual, be
 
     function App() {
       const [page, setPage] = useState("home");
+      const [sidebarOpen, setSidebarOpen] = useState(false);
       const pg = PAGES[page];
 
       return (
-        <div style={s.shell}>
-          <aside style={s.sidebar}>
+        <div className="app-layout">
+          <div className={`overlay ${sidebarOpen ? 'open' : ''}`} onClick={() => setSidebarOpen(false)}></div>
+          <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
             <div style={{padding:"22px 16px 16px", borderBottom:`1px solid ${C.border}`}}>
               <div style={{display:"flex", alignItems:"center", gap:10}}>
                 <div style={{width:34, height:34, borderRadius:9, background:`linear-gradient(135deg,${C.accent},${C.accent2})`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, flexShrink:0}}>✦</div>
@@ -661,10 +706,10 @@ Rules: Ask ONE specific relevant question. Vary types: technical, conceptual, be
             </div>
             <nav style={{flex:1, padding:"12px 4px", overflowY:"auto"}}>
               <div style={{fontSize:9, fontWeight:700, color:C.text3, letterSpacing:"0.1em", textTransform:"uppercase", padding:"8px 16px 4px"}}>Main</div>
-              <NavItem id="home" icon="⬡" label="Home" active={page==="home"} onClick={()=>setPage("home")} />
+              <NavItem id="home" icon="⬡" label="Home" active={page==="home"} onClick={()=>{setPage("home"); setSidebarOpen(false);}} />
               <div style={{fontSize:9, fontWeight:700, color:C.text3, letterSpacing:"0.1em", textTransform:"uppercase", padding:"12px 16px 4px"}}>AI Tools</div>
               {Object.entries(PAGES).filter(([k])=>k!=="home").map(([k,v])=>(
-                <NavItem key={k} id={k} icon={v.icon} label={v.label} badge={v.badge} active={page===k} onClick={()=>setPage(k)} />
+                <NavItem key={k} id={k} icon={v.icon} label={v.label} badge={v.badge} active={page===k} onClick={()=>{setPage(k); setSidebarOpen(false);}} />
               ))}
             </nav>
             <div style={{padding:14, borderTop:`1px solid ${C.border}`}}>
@@ -675,8 +720,9 @@ Rules: Ask ONE specific relevant question. Vary types: technical, conceptual, be
             </div>
           </aside>
 
-          <main style={s.main}>
+          <main className="main-content">
             <div style={s.topbar}>
+              <button className="hamburger" onClick={() => setSidebarOpen(true)}>☰</button>
               <div>
                 <div style={{fontWeight:700, fontSize:16}}>{pg.title}</div>
                 <div style={{fontSize:11, color:C.text3}}>{pg.sub}</div>
